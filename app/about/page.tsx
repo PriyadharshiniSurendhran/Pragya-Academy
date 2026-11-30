@@ -1,0 +1,17 @@
+import Link from 'next/link';
+import {vision, mission, values, philosophy} from '../../data/philosophy';
+
+import LearningPhoto from '../../components/LearningPhoto';
+import { DirectorMessage } from '../../components/LeadershipExperience';
+
+export const metadata = { title: 'About Us', description: 'Discover Pragya Academy’s vision, mission, philosophy and seven core values.' };
+
+export default function About(){return <main className="p9-about">
+  <section className="p9-about-hero"><div className="p9-shell p9-about-hero-grid"><div><span className="p9-overline">ABOUT PRAGYA ACADEMY</span><h1>Education<br/>with <em>purpose.</em></h1><p>Pragya Academy brings together technology education, English language training and professional skill development in Sivakasi. Our focus is on helping learners connect knowledge with practical ability and personal confidence.</p></div><LearningPhoto kind="about" eager/></div></section>
+  <DirectorMessage/>
+  <section className="p9-shell p9-vision" aria-labelledby="vision-title"><div><span className="p9-overline">WHERE WE WANT TO GO</span><h2 id="vision-title">Our Vision</h2></div><p>{vision}</p></section>
+  <section className="p9-mission" aria-labelledby="mission-title"><div className="p9-shell"><div className="p9-section-head"><span className="p9-overline">WHAT WE WORK TOWARDS</span><h2 id="mission-title">Our Mission</h2></div><ul className="p9-mission-list">{mission.map(item=><li key={item}><span aria-hidden="true">✦</span><p>{item}</p></li>)}</ul></div></section>
+  <section className="p9-shell p9-values" aria-labelledby="values-title"><div className="p9-section-head"><span className="p9-overline">THE VALUES THAT DEFINE US</span><h2 id="values-title">The 7 P’s of Pragya</h2><p>Explore the principles that guide our learning environment.</p></div><div className="p10-values-layout"><div className="p10-values-art" aria-hidden="true"><svg viewBox="0 0 240 240" width="240" height="240" fill="none"><circle cx="120" cy="120" r="91" stroke="#e5bb78" strokeOpacity=".4" strokeDasharray="3 5"/><circle cx="120" cy="120" r="61" stroke="#e5bb78" strokeOpacity=".55"/>{values.map((v,i)=>{const a=i*2*Math.PI/values.length-Math.PI/2;const x=120+91*Math.cos(a),y=120+91*Math.sin(a);return <g key={v.name}><path d={`M120 120L${x} ${y}`} stroke="#e5bb78" strokeOpacity=".3"/><circle className="p10-value-node" cx={x} cy={y} r="10" fill="#f1c97e" stroke="#301322" strokeWidth="3"/></g>})}<circle cx="120" cy="120" r="49" fill="#851235" stroke="#f1c97e" strokeWidth="1.5"/><text x="120" y="144" textAnchor="middle" fontFamily="Georgia,serif" fontSize="72" fill="#f1c97e">P</text></svg><strong>One philosophy.<br/>Seven principles.</strong></div><div className="p9-values-grid">{values.map(v=><details className="p9-value" key={v.name}><summary><span className="p9-p" aria-hidden="true">P</span><strong>{v.name}</strong><span className="p9-plus" aria-hidden="true"/></summary><p>{v.description}</p></details>)}</div></div></section>
+  <section className="p9-philosophy" aria-labelledby="philosophy-title"><div className="p9-shell p9-philosophy-grid"><div><span className="p9-overline">WHAT WE BELIEVE</span><h2 id="philosophy-title">Our Philosophy</h2><span className="p9-signature">Elegance in Education</span></div><div>{philosophy.map(p=><p key={p}>{p}</p>)}</div></div></section>
+  <section className="p9-shell p9-about-cta"><h2>Discover your next opportunity.</h2><Link href="/programmes" className="p9-btn p9-btn-wine">Explore all programmes <span aria-hidden="true">↗</span></Link></section>
+</main>}

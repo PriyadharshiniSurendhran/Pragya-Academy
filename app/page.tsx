@@ -1,69 +1,46 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { courses } from '../data/courses';
+import { englishProgramme } from '../data/philosophy';
+import { events, stories } from '../data/content';
+import { archivedEvents } from '../data/eventArchive';
+import { gallery } from '../data/gallery';
+import { EventHub, StoryHub } from '../components/ContentHub';
+import { GalleryShowcase } from '../components/AcademyExperience';
+import { site } from '../data/site';
+import { CourseVisual, CredentialVisual } from '../components/PragyaVisuals';
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+import LearningPhoto from '../components/LearningPhoto';
+import UpcomingWorkshops from '../components/UpcomingWorkshops';
+
+export const dynamic = 'force-dynamic';
+
+const featured = [
+  {name:'Agentic AI with LangChain & LangGraph',type:'AI agents',mark:'✳',theme:'agent'},
+  {name:'RAG & Knowledge-Based AI Systems',type:'Generative AI',mark:'▤',theme:'rag'},
+  {name:'Full-Stack Development with AI Integration',type:'Software engineering',mark:'‹/›',theme:'software'},
+  {name:'Advanced Data Analytics & Predictive Modelling',type:'Data intelligence',mark:'▥',theme:'data'},
+];
+
+export default function Home(){
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  return <main className="p9-home">
+    <section className="p9-hero p11-hero" aria-labelledby="p9-title">
+      <div className="p9-shell p9-hero-grid p11-hero-grid">
+        <div className="p9-hero-copy"><span className="p9-overline">PRAGYA ACADEMY · SIVAKASI</span><h1 id="p9-title">Learn today.<br/><em>Lead tomorrow.</em></h1><p>Technology. English. Professional skills. Build the confidence to take your next step.</p><div className="p9-actions"><Link className="p9-btn p9-btn-gold" href="/programmes">Explore all programmes <span aria-hidden="true">↗</span></Link><Link className="p9-btn p9-btn-ghost" href="/contact">Talk to us <span aria-hidden="true">→</span></Link></div></div>
+        <div className="p11-hero-media"><LearningPhoto kind="hero" eager/><div className="p11-hero-note"><span aria-hidden="true">✦</span><div><strong>Learn by doing.</strong><small>Knowledge into practice</small></div></div></div>
+      </div>
+    </section>
+    <UpcomingWorkshops today={today}/>
+    <section className="p11-technology" aria-labelledby="p9-feature-title"><div className="p9-shell"><div className="p11-section-head"><div><span className="p9-overline">EMERGING TECHNOLOGIES</span><h2 id="p9-feature-title">Get ahead of what’s next.</h2></div><Link href="/programmes" className="p11-text-link">Explore all programmes ↗</Link></div><div className="p9-feature-grid p11-course-grid">
+    {featured.map(f=>{const i=courses.findIndex(c=>c.name===f.name);if(i<0)return null;const c=courses[i];return <Link key={f.name} className={`p9-feature-card p9-${f.theme}`} href={`/programmes/${i+1}`}><div className="p9-card-top"><span>{f.type}</span><span aria-hidden="true">↗</span></div><CourseVisual kind={f.theme}/><h3>{c.name}</h3><small>{c.hours} hours · {c.level}</small></Link>})}
+    </div></div></section>
+    <section className="p9-credentials" aria-labelledby="p9-credential-title"><div className="p9-shell p9-credential-grid"><div><span className="p9-overline">PROFESSIONAL CREDENTIALS</span><h2 id="p9-credential-title">Make your skills count.</h2><p>Explore industry-recognized certification pathways.</p></div><Link className="p9-provider" href="/certifications"><CredentialVisual/><strong>Certiport</strong><small>IT Specialist pathways</small><span aria-hidden="true">↗</span></Link><Link className="p9-provider" href="/certifications"><CredentialVisual/><strong>Tally Education</strong><small>TallyEssential pathways</small><span aria-hidden="true">↗</span></Link></div></section>
+    <section className="p9-shell p9-language" id="english" aria-labelledby="p9-english-title"><LearningPhoto kind="english"/><div className="p9-language-copy"><span className="p9-overline">ENGLISH LANGUAGE &amp; COMMUNICATION</span><h2 id="p9-english-title">Your voice is<br/>your advantage.</h2><p>Speak clearly, present confidently and express yourself in everyday and professional situations.</p><ul className="p9-topic-list"><li>Spoken English</li><li>Grammar &amp; vocabulary</li><li>Public speaking</li><li>Professional communication</li></ul><Link className="p9-btn p9-btn-wine" href={`/contact?course=${encodeURIComponent(englishProgramme)}`}>Enquire about English training <span aria-hidden="true">↗</span></Link></div></section>
+    <section className="p9-outreach p11-outreach" aria-labelledby="p9-outreach-title"><div className="p9-shell p9-outreach-grid"><div><span className="p9-overline">EVENTS &amp; OUTREACH</span><h2 id="p9-outreach-title">Learning beyond our walls.</h2><p>Workshops, career seminars and faculty development for schools and colleges.</p><div className="p11-tags"><span>Schools</span><span>Colleges</span><span>Educators</span></div><Link className="p9-btn p9-btn-wine" href="/events">Discover events &amp; outreach <span aria-hidden="true">↗</span></Link></div><LearningPhoto kind="outreach"/></div></section>
+    {(events.length>0||archivedEvents.length>0)&&<EventHub compact today={today}/>}
+    {stories.length>0&&<StoryHub compact/>}
+    {gallery.length>0&&<GalleryShowcase compact/>}
+    <section className="p9-shell p9-community" aria-label="Discover Pragya"><div className="p9-community-intro"><span className="p9-overline">GET TO KNOW US</span><h2>Meet Pragya</h2><p>Discover our purpose and the people and experiences behind the academy.</p></div><div className="p9-community-links"><Link href="/about"><span>Our story &amp; values</span><span aria-hidden="true">↗</span></Link><Link href="/about#director-message"><span>Message from our Managing Director</span><span aria-hidden="true">↗</span></Link>{stories.length===0&&<Link href="/testimonials"><span>Student stories</span><span aria-hidden="true">↗</span></Link>}{gallery.length===0&&<Link href="/gallery"><span>Gallery</span><span aria-hidden="true">↗</span></Link>}<a href={site.instagram} target="_blank" rel="noopener noreferrer"><span>Follow us on Instagram</span><span aria-hidden="true">↗</span></a>{site.facebook&&<a href={site.facebook} target="_blank" rel="noopener noreferrer"><span>Follow us on Facebook</span><span aria-hidden="true">↗</span></a>}</div></section>
+    <section className="p9-final"><div className="p9-shell p9-final-inner"><div><span className="p9-overline">LET'S GET STARTED</span><h2>Find the right starting point.</h2><p>Ask our team about programmes, batches and admissions.</p></div><Link className="p9-btn p9-btn-gold" href="/contact">Make an enquiry <span aria-hidden="true">↗</span></Link></div></section>
+  </main>;
 }

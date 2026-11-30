@@ -1,0 +1,6 @@
+import { FAQ } from '../../components/Extras';
+import EnquiryForm from '../../components/EnquiryForm';
+import { SocialLinks } from '../../components/SiteChrome';
+import { site } from '../../data/site';
+export const metadata={title:'Contact & Enquiry'};
+export default async function Contact({searchParams}:{searchParams:Promise<{course?:string|string[]}>}){const query=await searchParams;return <main><section className="inner-hero"><span className="kicker">LET'S BUILD YOUR FUTURE</span><h1>Talk to Pragya.</h1><p>Ask about courses, upcoming batches or your next learning step.</p></section><section className="section contact-grid"><EnquiryForm initialCourse={typeof query.course==='string'?query.course:''}/><aside className="contact-panel"><span className="kicker">FIND US</span><h2>Pragya Academy</h2><h3>Visit the academy</h3><p>{site.address}</p><a className="course-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Pragya Academy, '+site.address)}`} target="_blank" rel="noopener noreferrer">Open map ↗</a><h3>Call us</h3>{site.phones.map(p=><a key={p} href={`tel:${p.replace(/\s/g,'')}`}>{p}</a>)}<h3>Email</h3><a href={`mailto:${site.email}`}>{site.email}</a><h3>Follow Pragya</h3><SocialLinks/></aside></section><FAQ/></main>}
