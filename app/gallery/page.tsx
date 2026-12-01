@@ -1,4 +1,5 @@
-import { GalleryShowcase } from '../../components/AcademyExperience';
+﻿import { GalleryShowcase } from '../../components/AcademyExperience';
 import { ContactCTA } from '../../components/Extras';
-export const metadata={title:'Gallery'};
+export const metadata = { title: 'Campus Gallery and Learning Experiences', description: 'Explore training sessions, workshops, learning experiences and academy activities at Pragya Academy, Sivakasi.', alternates: { canonical: 'https://pragyaedu.in/gallery' }, openGraph: { title: 'Campus Gallery and Learning Experiences | Pragya Academy', description: 'Explore training sessions, workshops, learning experiences and academy activities at Pragya Academy, Sivakasi.', url: 'https://pragyaedu.in/gallery', siteName: 'Pragya Academy', locale: 'en_IN', type: 'website' }, twitter: { card: 'summary', title: 'Campus Gallery and Learning Experiences | Pragya Academy', description: 'Explore training sessions, workshops, learning experiences and academy activities at Pragya Academy, Sivakasi.' } };
 export default function Gallery(){return <main><section className="inner-hero"><span className="kicker">THE PRAGYA EXPERIENCE</span><h1>Learning in pictures.</h1><p>Explore moments from our academy and institutional activities.</p></section><GalleryShowcase/><ContactCTA/></main>}
+

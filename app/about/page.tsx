@@ -1,10 +1,10 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import {vision, mission, values, philosophy} from '../../data/philosophy';
 
 import LearningPhoto from '../../components/LearningPhoto';
 import { DirectorMessage } from '../../components/LeadershipExperience';
 
-export const metadata = { title: 'About Us', description: 'Discover Pragya Academy’s vision, mission, philosophy and seven core values.' };
+export const metadata = { title: 'About Our Training Institute in Sivakasi', description: 'Discover Pragya Academy, our vision, educational approach and commitment to technology, English communication and professional skills training in Sivakasi.', alternates: { canonical: 'https://pragyaedu.in/about' }, openGraph: { title: 'About Our Training Institute in Sivakasi | Pragya Academy', description: 'Discover Pragya Academy, our vision, educational approach and commitment to technology, English communication and professional skills training in Sivakasi.', url: 'https://pragyaedu.in/about', siteName: 'Pragya Academy', locale: 'en_IN', type: 'website' }, twitter: { card: 'summary', title: 'About Our Training Institute in Sivakasi | Pragya Academy', description: 'Discover Pragya Academy, our vision, educational approach and commitment to technology, English communication and professional skills training in Sivakasi.' } };
 
 export default function About(){return <main className="p9-about">
   <section className="p9-about-hero"><div className="p9-shell p9-about-hero-grid"><div><span className="p9-overline">ABOUT PRAGYA ACADEMY</span><h1>Education<br/>with <em>purpose.</em></h1><p>Pragya Academy brings together technology education, English language training and professional skill development in Sivakasi. Our focus is on helping learners connect knowledge with practical ability and personal confidence.</p></div><LearningPhoto kind="about" eager/></div></section>
@@ -15,3 +15,4 @@ export default function About(){return <main className="p9-about">
   <section className="p9-philosophy" aria-labelledby="philosophy-title"><div className="p9-shell p9-philosophy-grid"><div><span className="p9-overline">WHAT WE BELIEVE</span><h2 id="philosophy-title">Our Philosophy</h2><span className="p9-signature">Elegance in Education</span></div><div>{philosophy.map(p=><p key={p}>{p}</p>)}</div></div></section>
   <section className="p9-shell p9-about-cta"><h2>Discover your next opportunity.</h2><Link href="/programmes" className="p9-btn p9-btn-wine">Explore all programmes <span aria-hidden="true">↗</span></Link></section>
 </main>}
+

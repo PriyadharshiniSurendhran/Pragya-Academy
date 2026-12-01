@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { courses } from '../data/courses';
 import { englishProgramme } from '../data/philosophy';
@@ -13,6 +14,28 @@ import LearningPhoto from '../components/LearningPhoto';
 import UpcomingWorkshops from '../components/UpcomingWorkshops';
 
 export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: {
+    absolute: 'Pragya Academy | IT & Professional Training in Sivakasi',
+  },
+
+  description:
+    'Join Pragya Academy in Sivakasi for practical training in AI, Data Analytics, Full Stack Development, Tally, Digital Marketing and Spoken English.',
+
+  alternates: {
+    canonical: 'https://pragyaedu.in/',
+  },
+
+  openGraph: {
+    title: 'Pragya Academy | Learn Today. Lead Tomorrow.',
+    description:
+      'Career-focused technology training, professional certifications and English communication courses in Sivakasi.',
+    url: 'https://pragyaedu.in/',
+    siteName: 'Pragya Academy',
+    locale: 'en_IN',
+    type: 'website',
+  },
+};
 
 const featured = [
   {name:'Agentic AI with LangChain & LangGraph',type:'AI agents',mark:'✳',theme:'agent'},

@@ -1,4 +1,5 @@
-import { CertificationShowcase } from '../../components/AcademyExperience';
+﻿import { CertificationShowcase } from '../../components/AcademyExperience';
 import { ContactCTA } from '../../components/Extras';
-export const metadata={title:'Industry Certifications'};
+export const metadata = { title: 'Professional Certification Training in Sivakasi', description: 'Explore professional certification pathways including Certiport IT Specialist and Tally Education programmes at Pragya Academy, Sivakasi.', alternates: { canonical: 'https://pragyaedu.in/certifications' }, openGraph: { title: 'Professional Certification Training in Sivakasi | Pragya Academy', description: 'Explore professional certification pathways including Certiport IT Specialist and Tally Education programmes at Pragya Academy, Sivakasi.', url: 'https://pragyaedu.in/certifications', siteName: 'Pragya Academy', locale: 'en_IN', type: 'website' }, twitter: { card: 'summary', title: 'Professional Certification Training in Sivakasi | Pragya Academy', description: 'Explore professional certification pathways including Certiport IT Specialist and Tally Education programmes at Pragya Academy, Sivakasi.' } };
 export default function Certifications(){return <main><section className="inner-hero"><span className="kicker">PROFESSIONAL CREDENTIALS</span><h1>Make your skills count.</h1><p>Explore certification pathways and prepare for your next milestone.</p></section><CertificationShowcase/><ContactCTA/></main>}
+

@@ -1,4 +1,5 @@
-import { StoryHub } from '../../components/ContentHub';
+﻿import { StoryHub } from '../../components/ContentHub';
 import { ContactCTA } from '../../components/Extras';
-export const metadata={title:'Student Stories'};
+export const metadata = { title: 'Student Stories and Learning Experiences', description: 'Discover student experiences and learning journeys at Pragya Academy, Sivakasi.', alternates: { canonical: 'https://pragyaedu.in/testimonials' }, openGraph: { title: 'Student Stories and Learning Experiences | Pragya Academy', description: 'Discover student experiences and learning journeys at Pragya Academy, Sivakasi.', url: 'https://pragyaedu.in/testimonials', siteName: 'Pragya Academy', locale: 'en_IN', type: 'website' }, twitter: { card: 'summary', title: 'Student Stories and Learning Experiences | Pragya Academy', description: 'Discover student experiences and learning journeys at Pragya Academy, Sivakasi.' } };
 export default function Testimonials(){return <main><section className="inner-hero"><span className="kicker">PRAGYA SUCCESS STORIES</span><h1>Student stories.</h1><p>Celebrating the people behind the learning journey.</p></section><StoryHub/><ContactCTA/></main>}
+
