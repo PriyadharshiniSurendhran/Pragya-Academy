@@ -101,7 +101,17 @@ export async function POST(request: Request) {
     );
 
   } catch (error) {
-    console.error("Enquiry submission failed");
+const dbError = error as {
+  code?: string;
+  errno?: number;
+  sqlState?: string;
+};
+
+console.error("Enquiry submission failed", {
+  code: dbError.code,
+  errno: dbError.errno,
+  sqlState: dbError.sqlState
+});
 
     return NextResponse.json(
       {
