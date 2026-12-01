@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import pool from "../../../lib/db";
 
@@ -6,28 +7,29 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    if (body.website) {
-  return NextResponse.json(
-    {
-      success: false,
-      message: "Invalid submission."
-    },
-    { status: 400 }
-  );
-}
 
-    const full_name =
-      String(body.full_name ?? "").trim();
-    const mobile =
-      String(body.mobile ?? "").trim();
-    const email =
-      String(body.email ?? "").trim();
-    const programme =
-      String(body.programme ?? "Not decided").trim();
-    const message =
-      String(body.message ?? "").trim();
+    // Honeypot spam protection
+    if (body.website) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid submission."
+        },
+        { status: 400 }
+      );
+    }
+
+    // Extract enquiry details
+    const full_name = String(body.full_name ?? "").trim();
+    const mobile = String(body.mobile ?? "").trim();
+    const email = String(body.email ?? "").trim();
+    const programme = String(
+      body.programme ?? "Not decided"
+    ).trim();
+    const message = String(body.message ?? "").trim();
     const consent = body.consent;
 
+    // Validate required fields
     if (!full_name || !mobile || consent !== true) {
       return NextResponse.json(
         {
@@ -38,7 +40,10 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!/^\+?[0-9\s-]{10,20}$/.test(mobile)) {
+    // Validate mobile number
+    const mobileDigits = mobile.replace(/[\s-]/g, "");
+
+    if (!/^\+?[0-9]{10,15}$/.test(mobileDigits)) {
       return NextResponse.json(
         {
           success: false,
@@ -48,6 +53,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // Validate optional email
     if (
       email &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -61,6 +67,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // Validate input lengths
     if (
       full_name.length > 150 ||
       mobile.length > 20 ||
@@ -77,10 +84,45 @@ export async function POST(request: Request) {
       );
     }
 
+    // Verify database environment variables
+    const requiredVariables = [
+      "DB_HOST",
+      "DB_PORT",
+      "DB_NAME",
+      "DB_USER",
+      "DB_PASSWORD"
+    ];
+
+    const missingVariables = requiredVariables.filter(
+      key => !process.env[key]
+    );
+
+    if (missingVariables.length > 0) {
+      console.error(
+        "Missing database environment variables:",
+        missingVariables.join(", ")
+      );
+
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unable to submit enquiry. Please try again."
+        },
+        { status: 500 }
+      );
+    }
+
+    // Save enquiry to MySQL
     await pool.execute(
       `INSERT INTO enquiries
-      (full_name, mobile, email, programme,
-       message, consent)
+      (
+        full_name,
+        mobile,
+        email,
+        programme,
+        message,
+        consent
+      )
       VALUES (?, ?, ?, ?, ?, ?)`,
       [
         full_name,
@@ -92,6 +134,9 @@ export async function POST(request: Request) {
       ]
     );
 
+    console.log("Enquiry successfully saved to database.");
+
+    // Return success response
     return NextResponse.json(
       {
         success: true,
@@ -101,18 +146,24 @@ export async function POST(request: Request) {
     );
 
   } catch (error) {
-const dbError = error as {
-  code?: string;
-  errno?: number;
-  sqlState?: string;
-};
 
-console.error("Enquiry submission failed", {
-  code: dbError.code,
-  errno: dbError.errno,
-  sqlState: dbError.sqlState
-});
+    // Detailed error logging for Hostinger
+    const dbError = error as {
+      code?: string;
+      errno?: number;
+      sqlState?: string;
+    };
 
+    console.error(
+      "Database error: " +
+      JSON.stringify({
+        code: dbError.code ?? "UNKNOWN",
+        errno: dbError.errno ?? null,
+        sqlState: dbError.sqlState ?? null
+      })
+    );
+
+    // Do not expose database errors to visitors
     return NextResponse.json(
       {
         success: false,
