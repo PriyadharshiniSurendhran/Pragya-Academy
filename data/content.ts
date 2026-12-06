@@ -1,6 +1,6 @@
 // Publish only verified information and media you have permission to use.
 export type Media = { image?: string; video?: string; videoPoster?: string; imageAlt?: string };
-export type Event = Media & { status?: string; id: string; title: string; startDate: string; endDate: string; time?: string; venue: string; mode?: string; audience?: string; speaker?: string; description: string; registrationUrl?: string; highlights?: string; gallery?: string[] };
+export type Event = Media & { id: string; title: string; startDate: string; endDate: string; time?: string; venue: string; mode?: string; audience?: string; speaker?: string; description: string; registrationUrl?: string; highlights?: string; gallery?: string[] };
 export type Story = Media & { id: string; name: string; programme: string; headline?: string; quote?: string; achievement?: string };
 export const events: Event[] = [];
 export const stories: Story[] = [
