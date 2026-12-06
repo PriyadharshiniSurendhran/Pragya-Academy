@@ -1,7 +1,7 @@
 "use server";
 import { currentAdmin } from "@/lib/admin-auth";
 import pool from "@/lib/db";
-import { canAddEnquiry, canConfirmAdmission, enquiryScope } from "@/lib/admin-permissions";
+import { canAddEnquiry, enquiryScope } from "@/lib/admin-permissions";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 export async function addEnquiry(form: FormData) {
@@ -20,9 +20,8 @@ export async function updateStatus(form: FormData) {
   if (!admin) redirect("/admin/login");
   if (!canAddEnquiry(admin)) throw new Error("Not authorised");
   const id=Number(form.get("id")), status=String(form.get("status"));
-  if (!Number.isSafeInteger(id)||id<1||!["New","Contacted","Converted","Closed"].includes(status)) throw new Error("Invalid enquiry");
+  if (!Number.isSafeInteger(id)||id<1||!["New","Contacted","Closed"].includes(status)) throw new Error("Invalid enquiry");
   const scope=enquiryScope(admin);
-  if (!canConfirmAdmission(admin) && status==="Converted") throw new Error("Not authorised to confirm admissions");
-  await pool.execute("UPDATE enquiries SET status=? WHERE id=? AND "+scope.sql+(canConfirmAdmission(admin)?"":" AND (status IS NULL OR status<>'Converted')"),[status,id,...scope.params]);
+  await pool.execute("UPDATE enquiries SET status=? WHERE id=? AND "+scope.sql+" AND (status IS NULL OR status<>'Converted')",[status,id,...scope.params]);
   revalidatePath("/admin"); revalidatePath("/admin/enquiries");
 }
