@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { logout } from "./actions";
 import "./studio.css";
-export default function StudioShell({children,name,role,canManage}:{children:ReactNode;name:string;role:string;canManage:boolean}){
+export default function StudioShell({children,name,role,canManage,canManageStaff=false}:{children:ReactNode;name:string;role:string;canManage:boolean;canManageStaff?:boolean}){
  const [collapsed,setCollapsed]=useState(false);const path=usePathname();
  return <section className="pa-studio"><div className={"pa-shell"+(collapsed?" pa-collapsed":"")}><aside className="pa-side">
  <Image className="pa-logo" src="/logos/pragya-logo.jpg" alt="Pragya Academy" width={1536} height={711}/>
  <button type="button" aria-expanded={!collapsed} aria-label="Toggle navigation" onClick={()=>setCollapsed(v=>!v)} className="pa-btn">☰</button>
- <nav className="pa-nav" aria-label="Admin navigation"><small>WORKSPACE</small><Link href="/admin" aria-current={path==="/admin"?"page":undefined}>Overview</Link>{canManage&&<Link href="/admin/enquiries" aria-current={path==="/admin/enquiries"?"page":undefined}>Enquiries</Link>}<small>COMING SOON</small>{["Follow-ups","Staff management","Programmes","Events","Gallery","Settings"].map(x=><span key={x}>{x}</span>)}</nav>
- <Link href="/" className="pa-muted">Public website ↗</Link></aside><main className="pa-main"><header className="pa-top"><div><div className="pa-muted">PRAGYA / ADMIN STUDIO</div><h1>{path==="/admin"?"Overview":"Enquiry management"}</h1></div><div><strong>{name}</strong><div className="pa-muted">{role}</div></div><form action={logout}><button className="pa-btn">Sign out</button></form></header>{children}</main></div></section>
+ <nav className="pa-nav" aria-label="Admin navigation"><small>WORKSPACE</small><Link href="/admin" aria-current={path==="/admin"?"page":undefined}>Overview</Link>{canManage&&<Link href="/admin/enquiries" aria-current={path==="/admin/enquiries"?"page":undefined}>Enquiries</Link>}{canManageStaff&&<Link href="/admin/staff" aria-current={path==="/admin/staff"?"page":undefined}>Staff management</Link>}<small>COMING SOON</small>{["Follow-ups","Programmes","Events","Gallery","Settings"].map(x=><span key={x}>{x}</span>)}</nav>
+ <Link href="/" className="pa-muted">Public website ↗</Link></aside><main className="pa-main"><header className="pa-top"><div><div className="pa-muted">PRAGYA / ADMIN STUDIO</div><h1>{path==="/admin"?"Overview":path==="/admin/staff"?"Staff management":"Enquiry management"}</h1></div><div><strong>{name}</strong><div className="pa-muted">{role}</div></div><form action={logout}><button className="pa-btn">Sign out</button></form></header>{children}</main></div></section>
 }
