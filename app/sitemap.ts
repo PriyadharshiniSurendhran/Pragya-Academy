@@ -1,8 +1,10 @@
 
 import type { MetadataRoute } from 'next';
-import { courses } from '../data/courses';
+import {publicCourses} from '@/lib/public-courses';
+export const dynamic='force-dynamic';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+ const courses=await publicCourses();
   const baseUrl = 'https://pragyaedu.in';
 
   const pages = [
@@ -22,8 +24,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
 
   const coursePages: MetadataRoute.Sitemap =
-    courses.map((_, index) => ({
-      url: `${baseUrl}/programmes/${index + 1}`,
+    courses.map((course) => ({
+      url: `${baseUrl}/programmes/${course.id}`,
     }));
 
   return [
