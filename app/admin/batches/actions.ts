@@ -7,7 +7,7 @@ async function leader(){const a=await currentAdmin();if(!a||!["director","co_dir
 export async function createBatch(f:FormData){
  const a=await leader(),g=(k:string)=>String(f.get(k)||"").trim(),course=Number(g("course")),faculty=Number(g("faculty")),capacity=Number(g("capacity"));
  if(![course,faculty,capacity].every(n=>Number.isSafeInteger(n)&&n>0)||capacity>1000||!g("name")||g("name").length>150||!g("schedule")||g("schedule").length>250||!["Online","Offline"].includes(g("mode"))||!/^\d{4}-\d{2}-\d{2}$/.test(g("start"))||!/^\d{4}-\d{2}-\d{2}$/.test(g("end"))||g("end")<g("start"))throw new Error("Invalid batch details");
- const [r]=await pool.execute<RowDataPacket[]>("SELECT c.id FROM academy_courses c JOIN admin_users u ON u.id=? AND u.is_active=1 AND u.role='faculty' WHERE c.id=? AND c.active=1 AND c.approved=1",[faculty,course]);if(!r.length)throw new Error("Select an approved course and active faculty");
+ const [r]=await pool.execute<RowDataPacket[]>("SELECT c.id FROM academy_courses c JOIN admin_users u ON u.id=? AND u.is_active=1 AND u.role IN ('manager','faculty','staff') WHERE c.id=? AND c.active=1 AND c.approved=1",[faculty,course]);if(!r.length)throw new Error("Select an approved course and active trainer");
  await pool.execute("INSERT INTO academy_batches(course_id,name,faculty_id,start_date,end_date,schedule,mode,capacity,created_by) VALUES(?,?,?,?,?,?,?,?,?)",[course,g("name"),faculty,g("start"),g("end"),g("schedule"),g("mode"),capacity,a.id]);revalidatePath("/admin/batches");
 }
 export async function enrolStudent(f:FormData){
