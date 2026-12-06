@@ -23,7 +23,7 @@ export default async function Enquiries({searchParams}:{searchParams:Promise<{q?
  if(status){clauses.push("status=?");args.push(status);}
  if(source){clauses.push("source=?");args.push(source);}
  const [rows]=await pool.execute<RowDataPacket[]>("SELECT id,full_name,mobile,email,programme,message,source,status,created_at FROM enquiries"+(clauses.length?" WHERE "+clauses.join(" AND "):"")+" ORDER BY id DESC LIMIT 200",args);
- return <StudioShell name={admin.full_name} role={admin.designation||admin.role} canManage={canAddEnquiry(admin)}>
+ return <StudioShell canManageStaff={admin.role==="director"} name={admin.full_name} role={admin.designation||admin.role} canManage={canAddEnquiry(admin)}>
  <p className="pa-muted">Manage website and direct enquiries in one place.</p>
  {p.added&&<p role="status">Enquiry added successfully.</p>}{p.error&&<p role="alert">Check the required fields and consent.</p>}
  <details open={p.add==="1"||p.error==="1"} style={{background:"white",padding:20,borderRadius:10,marginBottom:20}}><summary style={{color:"#731334",fontWeight:700,cursor:"pointer"}}>+ Add Enquiry</summary>
