@@ -11,11 +11,11 @@ export async function verifyPassword(password: string, stored: string) {
   const derived = await new Promise<Buffer>((resolve, reject) => scrypt(password, salt, 64, (err, key) => err ? reject(err) : resolve(key)));
   return timingSafeEqual(derived, Buffer.from(hash, "hex"));
 }
-interface Admin extends RowDataPacket { id: number; full_name: string; email: string; role: string; }
+interface Admin extends RowDataPacket { id: number; full_name: string; email: string; role: string; reports_to: number | null; department: string | null; designation: string | null; }
 export async function currentAdmin() {
   const token = (await cookies()).get(cookieName)?.value;
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
-  const [rows] = await pool.execute<Admin[]>("SELECT u.id,u.full_name,u.email,u.role FROM admin_sessions s JOIN admin_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>UTC_TIMESTAMP() AND u.is_active=1 LIMIT 1", [digest(token)]);
+  const [rows] = await pool.execute<Admin[]>("SELECT u.id,u.full_name,u.email,u.role,u.reports_to,u.department,u.designation FROM admin_sessions s JOIN admin_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>UTC_TIMESTAMP() AND u.is_active=1 LIMIT 1", [digest(token)]);
   return rows[0] || null;
 }
 export async function createSession(userId: number) {
