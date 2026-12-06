@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {publicCourses} from '@/lib/public-courses';
 import { englishProgramme } from '../data/philosophy';
-import { events, stories } from '../data/content';
-import { archivedEvents } from '../data/eventArchive';
+import { stories } from '../data/content';
+import {publicEvents} from '@/lib/public-events';
 import { gallery } from '../data/gallery';
 import { EventHub, StoryHub } from '../components/ContentHub';
 import { GalleryShowcase } from '../components/AcademyExperience';
@@ -46,7 +46,7 @@ const featured = [
 ];
 
 export default async function Home(){
- const courses=await publicCourses();
+ const [courses,events]=await Promise.all([publicCourses(),publicEvents()]);
   const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   return <main className="p9-home"><StructuredData />
     <section className="p9-hero p11-hero" aria-labelledby="p9-title">
@@ -62,7 +62,7 @@ export default async function Home(){
     <section className="p9-credentials" aria-labelledby="p9-credential-title"><div className="p9-shell p9-credential-grid"><div><span className="p9-overline">PROFESSIONAL CREDENTIALS</span><h2 id="p9-credential-title">Make your skills count.</h2><p>Explore industry-recognized certification pathways.</p></div><Link className="p9-provider" href="/certifications"><CredentialVisual/><strong>Certiport</strong><small>IT Specialist pathways</small><span aria-hidden="true">↗</span></Link><Link className="p9-provider" href="/certifications"><CredentialVisual/><strong>Tally Education</strong><small>TallyEssential pathways</small><span aria-hidden="true">↗</span></Link></div></section>
     <section className="p9-shell p9-language" id="english" aria-labelledby="p9-english-title"><LearningPhoto kind="english"/><div className="p9-language-copy"><span className="p9-overline">ENGLISH LANGUAGE &amp; COMMUNICATION</span><h2 id="p9-english-title">Your voice is<br/>your advantage.</h2><p>Speak clearly, present confidently and express yourself in everyday and professional situations.</p><ul className="p9-topic-list"><li>Spoken English</li><li>Grammar &amp; vocabulary</li><li>Public speaking</li><li>Professional communication</li></ul><Link className="p9-btn p9-btn-wine" href={`/contact?course=${encodeURIComponent(englishProgramme)}`}>Enquire about English training <span aria-hidden="true">↗</span></Link></div></section>
     <section className="p9-outreach p11-outreach" aria-labelledby="p9-outreach-title"><div className="p9-shell p9-outreach-grid"><div><span className="p9-overline">EVENTS &amp; OUTREACH</span><h2 id="p9-outreach-title">Learning beyond our walls.</h2><p>Workshops, career seminars and faculty development for schools and colleges.</p><div className="p11-tags"><span>Schools</span><span>Colleges</span><span>Educators</span></div><Link className="p9-btn p9-btn-wine" href="/events">Discover events &amp; outreach <span aria-hidden="true">↗</span></Link></div><LearningPhoto kind="outreach"/></div></section>
-    {(events.length>0||archivedEvents.length>0)&&<EventHub compact today={today}/>}
+    {events.length>0&&<EventHub compact today={today} itemsSource={events}/>}
     {stories.length>0&&<StoryHub compact/>}
     {gallery.length>0&&<GalleryShowcase compact/>}
     <section className="p9-shell p9-community" aria-label="Discover Pragya"><div className="p9-community-intro"><span className="p9-overline">GET TO KNOW US</span><h2>Meet Pragya</h2><p>Discover our purpose and the people and experiences behind the academy.</p></div><div className="p9-community-links"><Link href="/about"><span>Our story &amp; values</span><span aria-hidden="true">↗</span></Link><Link href="/about#director-message"><span>Message from our Managing Director</span><span aria-hidden="true">↗</span></Link>{stories.length===0&&<Link href="/testimonials"><span>Student stories</span><span aria-hidden="true">↗</span></Link>}{gallery.length===0&&<Link href="/gallery"><span>Gallery</span><span aria-hidden="true">↗</span></Link>}<a href={site.instagram} target="_blank" rel="noopener noreferrer"><span>Follow us on Instagram</span><span aria-hidden="true">↗</span></a>{site.facebook&&<a href={site.facebook} target="_blank" rel="noopener noreferrer"><span>Follow us on Facebook</span><span aria-hidden="true">↗</span></a>}</div></section>
