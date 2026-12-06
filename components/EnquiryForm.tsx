@@ -2,14 +2,14 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { courses } from '../data/courses';
+import type {PublicCourse} from '../lib/public-courses';
 import { site } from '../data/site';
 import { englishProgramme } from '../data/philosophy';
 
 export default function EnquiryForm({
-  initialCourse = ''
+  initialCourse = '', courses
 }: {
-  initialCourse?: string
+  initialCourse?: string; courses:PublicCourse[]
 }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
