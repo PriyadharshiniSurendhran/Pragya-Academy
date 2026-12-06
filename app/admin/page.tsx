@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin-auth";
 import { logout } from "./actions";
 import pool from "@/lib/db";
+import { canAddEnquiry, enquiryScope } from "@/lib/admin-permissions";
 import type { RowDataPacket } from "mysql2";
 
 export const metadata: Metadata = {
@@ -13,10 +14,11 @@ export const metadata: Metadata = {
 export default async function AdminPreview() {
   const admin = await currentAdmin();
   if (!admin) redirect("/admin/login");
-  const canManage = ["director","co_director","agm"].includes(admin.role);
+  const canManage = canAddEnquiry(admin);
   let counts: RowDataPacket | undefined;
   if (canManage) {
-    const [rows] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) total, SUM(status='New') fresh, SUM(status='Contacted') contacted, SUM(status='Converted') converted FROM enquiries");
+    const scope=enquiryScope(admin);
+    const [rows] = await pool.execute<RowDataPacket[]>("SELECT COUNT(*) total, SUM(status='New') fresh, SUM(status='Contacted') contacted, SUM(status='Converted') converted FROM enquiries WHERE "+scope.sql,scope.params);
     counts = rows[0];
   }
   return (
@@ -33,7 +35,7 @@ export default async function AdminPreview() {
         <main style={{flex:"5 1 320px", padding:"clamp(20px,4vw,56px)"}}>
           <p style={{color:"#731334",fontWeight:700,fontSize:13}}>ADMIN STUDIO / OVERVIEW</p>
           <h1 style={{fontSize:32, margin:"16px 0"}}>Welcome, {admin.full_name}</h1>
-          <p>Signed in as {admin.role}. </p>
+          <p>Signed in as {admin.designation || admin.role}. {admin.department} </p>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:16,margin:"32px 0"}}>
             {["Total enquiries","New enquiries","Contacted","Converted"].map((label,i)=><div key={label} style={{background:"white",border:"1px solid #e6dfe2",borderTop:"3px solid #b58a39",borderRadius:12,padding:22}}><p>{label}</p><strong style={{fontSize:32,color:"#731334"}}>{canManage ? Number(counts?.[["total","fresh","contacted","converted"][i]] || 0) : "—"}</strong></div>)}
           </div>
