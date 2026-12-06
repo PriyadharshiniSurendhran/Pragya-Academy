@@ -55,7 +55,7 @@ export default async function Home(){
         <div className="p11-hero-media"><LearningPhoto kind="hero" eager/><div className="p11-hero-note"><span aria-hidden="true">✦</span><div><strong>Learn by doing.</strong><small>Knowledge into practice</small></div></div></div>
       </div>
     </section>
-    <UpcomingWorkshops today={today}/>
+    <UpcomingWorkshops today={today} itemsSource={events}/>
     <section className="p11-technology" aria-labelledby="p9-feature-title"><div className="p9-shell"><div className="p11-section-head"><div><span className="p9-overline">EMERGING TECHNOLOGIES</span><h2 id="p9-feature-title">Get ahead of what’s next.</h2></div><Link href="/programmes" className="p11-text-link">Explore all programmes ↗</Link></div><div className="p9-feature-grid p11-course-grid">
     {featured.map(f=>{const i=courses.findIndex(c=>c.name===f.name);if(i<0)return null;const c=courses[i];return <Link key={f.name} className={`p9-feature-card p9-${f.theme}`} href={`/programmes/${c.id}`}><div className="p9-card-top"><span>{f.type}</span><span aria-hidden="true">↗</span></div><CourseVisual kind={f.theme}/><h3>{c.name}</h3><small>{c.hours} hours · {c.level}</small></Link>})}
     </div></div></section>
