@@ -8,7 +8,7 @@ import ArchiveControl from "./ArchiveControl";
 export const metadata={title:"Recycle bin",robots:{index:false,follow:false}};
 export default async function Recycle(){
  const a=await currentAdmin();if(!a||!canConfirmAdmission(a))redirect("/admin");
- const [rows]=await pool.query<RowDataPacket[]>("SELECT id,full_name,deleted_at,'enquiry' kind,0 blocked FROM enquiries WHERE deleted_at IS NOT NULL UNION ALL SELECT p.enquiry_id,p.full_name,p.deleted_at,'application',e.deleted_at IS NOT NULL FROM admission_applications p JOIN enquiries e ON e.id=p.enquiry_id WHERE p.deleted_at IS NOT NULL ORDER BY deleted_at DESC");
+ const [rows]=await pool.query<RowDataPacket[]>("SELECT id,CONVERT(full_name USING utf8mb4) COLLATE utf8mb4_unicode_ci AS full_name,deleted_at,'enquiry' kind,0 blocked FROM enquiries WHERE deleted_at IS NOT NULL UNION ALL SELECT p.enquiry_id,CONVERT(p.full_name USING utf8mb4) COLLATE utf8mb4_unicode_ci,p.deleted_at,'application',e.deleted_at IS NOT NULL FROM admission_applications p JOIN enquiries e ON e.id=p.enquiry_id WHERE p.deleted_at IS NOT NULL ORDER BY deleted_at DESC");
  const [logs]=await pool.query<RowDataPacket[]>("SELECT l.*,u.full_name actor FROM admin_record_activity l LEFT JOIN admin_users u ON u.id=l.actor_id ORDER BY l.id DESC LIMIT 100");
  return <StudioShell name={a.full_name} role={a.designation||a.role} canManage={true} canManageStaff={a.role==="director"}>
  <section className="pa-hero"><div><h2>Recycle bin</h2><p>Restore archived records without losing their history.</p></div></section>
