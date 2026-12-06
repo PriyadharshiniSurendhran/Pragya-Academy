@@ -1,0 +1,4 @@
+import {changeArchive} from "./actions";
+export default function ArchiveControl({id,kind,restore=false}:{id:number;kind:"enquiry"|"application";restore?:boolean}){
+ return <details style={{marginTop:12}}><summary style={{color:"#731334"}}>{restore?"Restore":"Archive"} {kind}</summary><form action={changeArchive} style={{display:"grid",gap:8,minWidth:180}}><input type="hidden" name="id" value={id}/><input type="hidden" name="kind" value={kind}/><input type="hidden" name="operation" value={restore?"restore":"archive"}/><textarea name="reason" required maxLength={500} placeholder="Reason" aria-label="Reason"/><label><input type="checkbox" name="confirm" required/> Confirm {restore?"restoration":"archiving"}</label><button className="pa-btn">{restore?"Restore":"Archive"}</button></form></details>
+}
