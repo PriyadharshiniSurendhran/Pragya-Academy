@@ -1,0 +1,17 @@
+import StudioShell from "../StudioShell";
+import {currentAdmin} from "@/lib/admin-auth";
+import {enquiryScope} from "@/lib/admin-permissions";
+import pool from "@/lib/db";
+import {redirect} from "next/navigation";
+import type {RowDataPacket} from "mysql2";
+import {recordFollowup,assignEnquiry} from "./actions";
+export const metadata={title:"Follow-ups",robots:{index:false,follow:false}};
+export default async function Followups(){
+ const a=await currentAdmin();if(!a)redirect("/admin/login");
+ const s=enquiryScope(a),manage=["director","co_director","manager","agm"].includes(a.role),all=["director","co_director"].includes(a.role);
+ const [rows]=await pool.execute<RowDataPacket[]>("SELECT id,full_name,mobile,programme,priority,assigned_to,DATE_FORMAT(next_followup,'%Y-%m-%d') AS due FROM enquiries WHERE deleted_at IS NULL AND COALESCE(status,'New') NOT IN ('Converted','Closed') AND "+s.sql+" ORDER BY next_followup IS NULL,next_followup,FIELD(priority,'Hot','Warm','Unassessed','Cold'),id DESC LIMIT 200",s.params);
+ const [users]=await pool.execute<RowDataPacket[]>("SELECT id,full_name FROM admin_users WHERE is_active=1"+(all?"":" AND (reports_to=? OR id=?)"),all?[]:[a.id,a.id]);
+ const ids=rows.map(r=>r.id);const [history]=ids.length?await pool.execute<RowDataPacket[]>("SELECT f.*,u.full_name FROM enquiry_followups f JOIN admin_users u ON u.id=f.actor_id WHERE f.enquiry_id IN ("+ids.map(()=>"?").join(",")+") ORDER BY f.id DESC",ids):[[]];
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ return <StudioShell name={a.full_name} role={a.designation||a.role} canManage={true} canManageStaff={a.role==="director"}><h1>Follow-up management</h1><p>Today: {rows.filter(r=>r.due===today).length} · Overdue: {rows.filter(r=>r.due&&r.due<today).length} · Unassigned: {rows.filter(r=>!r.assigned_to).length}</p><p>Showing up to 200 active enquiries.</p>{rows.map(r=><section key={r.id} style={{background:"white",padding:20,borderRadius:12,marginBottom:12,border:"1px solid #e9e0e5"}}><h3>{r.full_name} · {r.priority}</h3><p>{r.mobile} · {r.programme} · {r.due||"Not scheduled"} {r.due&&r.due<today?"(Overdue)":""}</p><p>Assigned employee: {r.assigned_to?users.find(u=>u.id===r.assigned_to)?.full_name||"Employee #"+r.assigned_to:"Unassigned"}</p>{manage&&<form action={assignEnquiry}><input type="hidden" name="id" value={r.id}/><select name="employee" required defaultValue=""><option value="">Select employee</option>{users.map(u=><option key={u.id} value={u.id}>{u.full_name}</option>)}</select><button className="pa-btn">Assign</button></form>}<details><summary>Record follow-up / view history</summary><form action={recordFollowup} style={{display:"grid",gap:10,marginTop:12}}><input type="hidden" name="id" value={r.id}/><label>Channel<select name="channel">{["Phone","WhatsApp","In person","Email","Other"].map(v=><option key={v}>{v}</option>)}</select></label><label>Notes<textarea name="note" required maxLength={2000}/></label><label>Next follow-up date (optional)<input type="date" name="date" defaultValue={r.due||""}/></label><button className="pa-btn">Save follow-up</button></form>{history.filter(h=>h.enquiry_id===r.id).map(h=><p key={h.id}>{h.full_name} · {h.channel} · {new Date(h.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}: {h.note}</p>)}</details><a href={"/admin/admissions/"+r.id}>Proceed to admission</a></section>)}</StudioShell>
+}
