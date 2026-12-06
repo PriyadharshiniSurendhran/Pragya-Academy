@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Technology & Professional Courses in Sivakasi',
 
   description:
-    'Explore 59 technology and professional training programmes at Pragya Academy, Sivakasi, including AI, Data Analytics, Full Stack Development, Cybersecurity, Tally and Digital Marketing.',
+    'Explore technology and professional training programmes at Pragya Academy, Sivakasi, including AI, Data Analytics, Full Stack Development, Cybersecurity, Tally and Digital Marketing.',
 
   alternates: {
     canonical: 'https://pragyaedu.in/programmes',
@@ -32,11 +32,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Programmes() {
+import {publicCourses} from '@/lib/public-courses';
+export const dynamic='force-dynamic';
+export default async function Programmes() {
+ const courses=await publicCourses();
   return (
     <>
-      <CatalogueStructuredData />
-      <Discovery mode="programmes" />
+      <CatalogueStructuredData courses={courses}/>
+      <Discovery mode="programmes" courses={courses}/>
       <ContactCTA />
     </>
   );
