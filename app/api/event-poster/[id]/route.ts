@@ -1,3 +1,0 @@
-import pool from "@/lib/db";
-import type {RowDataPacket} from "mysql2";
-export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){const id=Number((await params).id);if(!Number.isSafeInteger(id)||id<1)return new Response(null,{status:404});const [rows]=await pool.execute<RowDataPacket[]>("SELECT poster_data,poster_mime,published,status FROM academy_events WHERE id=?",[id]);const r=rows[0];if(!r?.poster_data||!["image/jpeg","image/png","image/webp"].includes(r.poster_mime))return new Response(null,{status:404});if(!r.published||r.status==="Cancelled")return new Response(null,{status:404});return new Response(new Uint8Array(r.poster_data),{headers:{"Content-Type":r.poster_mime,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});}
