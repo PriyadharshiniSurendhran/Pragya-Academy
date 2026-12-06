@@ -19,7 +19,7 @@ export default async function AdminPreview() {
   let counts: RowDataPacket | undefined;
   if (canManage) {
     const scope=enquiryScope(admin);
-    const [rows] = await pool.execute<RowDataPacket[]>("SELECT COUNT(*) total, SUM(status='New') fresh, SUM(status='Contacted') contacted, SUM(status='Converted') converted FROM enquiries WHERE "+scope.sql,scope.params);
+    const [rows] = await pool.execute<RowDataPacket[]>("SELECT COUNT(*) total, SUM(status='New') fresh, SUM(status='Contacted') contacted, SUM(status='Converted') converted FROM enquiries WHERE "+scope.sql+" AND deleted_at IS NULL",scope.params);
     counts = rows[0];
   }
   const total=Number(counts?.total||0);
