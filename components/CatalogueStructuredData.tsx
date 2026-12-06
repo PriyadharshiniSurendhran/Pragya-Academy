@@ -1,8 +1,8 @@
 
-import { courses } from '../data/courses';
+import type {PublicCourse} from '../lib/public-courses';
 import { site } from '../data/site';
 
-export default function CatalogueStructuredData() {
+export default function CatalogueStructuredData({courses}:{courses:PublicCourse[]}) {
   const baseUrl = 'https://pragyaedu.in';
 
   const schema = {
@@ -23,11 +23,11 @@ export default function CatalogueStructuredData() {
       item: {
         '@type': 'Course',
 
-        '@id': `${baseUrl}/programmes/${index + 1}#course`,
+        '@id': `${baseUrl}/programmes/${course.id}#course`,
 
         name: course.name,
 
-        url: `${baseUrl}/programmes/${index + 1}`,
+        url: `${baseUrl}/programmes/${course.id}`,
 
         description:
           `${course.name} is a ${course.hours}-hour ` +
