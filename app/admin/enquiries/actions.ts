@@ -22,6 +22,6 @@ export async function updateStatus(form: FormData) {
   const id=Number(form.get("id")), status=String(form.get("status"));
   if (!Number.isSafeInteger(id)||id<1||!["New","Contacted","Closed"].includes(status)) throw new Error("Invalid enquiry");
   const scope=enquiryScope(admin);
-  await pool.execute("UPDATE enquiries SET status=? WHERE id=? AND "+scope.sql+" AND (status IS NULL OR status<>'Converted')",[status,id,...scope.params]);
+  await pool.execute("UPDATE enquiries SET status=? WHERE id=? AND "+scope.sql+" AND deleted_at IS NULL AND (status IS NULL OR status<>'Converted')",[status,id,...scope.params]);
   revalidatePath("/admin"); revalidatePath("/admin/enquiries");
 }
