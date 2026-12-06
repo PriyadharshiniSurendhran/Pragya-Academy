@@ -1,1 +1,0 @@
-ALTER TABLE academy_events ADD COLUMN poster_data MEDIUMBLOB NULL, ADD COLUMN poster_mime VARCHAR(30) NULL;
