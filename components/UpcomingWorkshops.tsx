@@ -11,7 +11,7 @@ const istDate = (date: Date) => new Intl.DateTimeFormat('en-CA', {
 }).format(date);
 const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 export function upcomingEvents(items: Event[], today: string) {
-  return items.filter(e => validDate(e.startDate) && validDate(e.endDate) && e.endDate >= e.startDate && e.endDate >= today)
+  return items.filter(e => e.status !== 'Completed' && e.status !== 'Cancelled' && validDate(e.startDate) && validDate(e.endDate) && e.endDate >= e.startDate && e.endDate >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 export function daysUntil(start: string, today: string) {
@@ -21,12 +21,12 @@ const dateLabel = (s: string) => new Intl.DateTimeFormat('en-IN', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
 }).format(new Date(`${s}T12:00:00+05:30`));
 
-export default function UpcomingWorkshops({ today }: { today: string }) {
+export default function UpcomingWorkshops({ today, itemsSource=events }: { today: string; itemsSource?: Event[] }) {
   const [currentDate, setCurrentDate] = useState(today);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(true);
   const [hovered, setHovered] = useState(false);
-  const items = upcomingEvents(events, currentDate);
+  const items = upcomingEvents(itemsSource, currentDate);
   const count = items.length;
   const active = count ? index % count : 0;
   const event = items[active];
