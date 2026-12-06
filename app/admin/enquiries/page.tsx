@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin-auth";
 import pool from "@/lib/db";
+import { canAddEnquiry, canConfirmAdmission, enquiryScope } from "@/lib/admin-permissions";
 import type { RowDataPacket } from "mysql2";
 import { addEnquiry, updateStatus } from "./actions";
 export const metadata={title:"Enquiries",robots:{index:false,follow:false}};
@@ -11,12 +12,12 @@ const btn={background:"#731334",color:"white",padding:10,borderRadius:6};
 export default async function Enquiries({searchParams}:{searchParams:Promise<{q?:string;status?:string;source?:string;added?:string;error?:string}>}) {
  const admin=await currentAdmin();
  if(!admin) redirect("/admin/login");
- if(!["director","co_director","agm"].includes(admin.role)) redirect("/admin");
+ if(!canAddEnquiry(admin)) redirect("/admin");
  const p=await searchParams;
  const q=typeof p.q==="string"?p.q.slice(0,150):"";
  const status=statuses.includes(p.status||"")?p.status:"";
  const source=sources.includes(p.source||"")?p.source:"";
- const clauses:string[]=[]; const args:string[]=[];
+ const scope=enquiryScope(admin); const clauses:string[]=[scope.sql]; const args:(string|number)[]=[...scope.params];
  if(q){clauses.push("(full_name LIKE ? OR mobile LIKE ? OR programme LIKE ?)");args.push(...Array(3).fill("%"+q+"%"));}
  if(status){clauses.push("status=?");args.push(status);}
  if(source){clauses.push("source=?");args.push(source);}
@@ -33,6 +34,6 @@ export default async function Enquiries({searchParams}:{searchParams:Promise<{q?
  <label><input type="checkbox" name="consent" required/> Enquirer agreed to collection and follow-up.</label><button style={btn}>Save enquiry</button></form></details>
  <form method="get" style={{display:"flex",flexWrap:"wrap",gap:10,marginBottom:16}}><input name="q" defaultValue={q} placeholder="Search name, mobile or programme" style={{...field,width:280}}/><select name="status" defaultValue={status} style={{...field,width:150}}><option value="">All statuses</option>{statuses.map(s=><option key={s}>{s}</option>)}</select><select name="source" defaultValue={source} style={{...field,width:150}}><option value="">All sources</option>{sources.map(s=><option key={s}>{s}</option>)}</select><button style={btn}>Filter</button><a href="/admin/enquiries">Clear</a></form>
  <p>Showing {rows.length} enquiries (latest 200 maximum)</p>
- <div style={{overflowX:"auto",background:"white",borderRadius:10}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr>{["ID","Name / Contact","Programme / Remarks","Source","Date","Status"].map(s=><th key={s} style={{padding:12,background:"#f0e5e9"}}>{s}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.id} style={{borderBottom:"1px solid #eee"}}><td style={{padding:12}}>{r.id}</td><td style={{padding:12}}><strong>{r.full_name}</strong><div>{r.mobile}</div><div>{r.email}</div></td><td style={{padding:12}}>{r.programme}<div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxWidth:320}}>{r.message}</div></td><td style={{padding:12}}>{r.source}</td><td style={{padding:12}}>{r.created_at?new Date(r.created_at).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata"}):"—"}</td><td style={{padding:12}}><form action={updateStatus} style={{display:"flex",gap:6}}><input type="hidden" name="id" value={r.id}/><select name="status" defaultValue={r.status||"New"} style={field}>{statuses.map(s=><option key={s}>{s}</option>)}</select><button style={btn}>Save</button></form></td></tr>)}</tbody></table></div>
+ <div style={{overflowX:"auto",background:"white",borderRadius:10}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr>{["ID","Name / Contact","Programme / Remarks","Source","Date","Status"].map(s=><th key={s} style={{padding:12,background:"#f0e5e9"}}>{s}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.id} style={{borderBottom:"1px solid #eee"}}><td style={{padding:12}}>{r.id}</td><td style={{padding:12}}><strong>{r.full_name}</strong><div>{r.mobile}</div><div>{r.email}</div></td><td style={{padding:12}}>{r.programme}<div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxWidth:320}}>{r.message}</div></td><td style={{padding:12}}>{r.source}</td><td style={{padding:12}}>{r.created_at?new Date(r.created_at).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata"}):"—"}</td><td style={{padding:12}}>{!canConfirmAdmission(admin)&&r.status==="Converted" ? "Converted" : <form action={updateStatus} style={{display:"flex",gap:6}}><input type="hidden" name="id" value={r.id}/><select name="status" defaultValue={r.status||"New"} style={field}>{statuses.filter(s=>s!=="Converted"||canConfirmAdmission(admin)).map(s=><option key={s}>{s}</option>)}</select><button style={btn}>Save</button></form>}</td></tr>)}</tbody></table></div>
  </section>;
 }
